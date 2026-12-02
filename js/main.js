@@ -75,8 +75,52 @@ function renderItems(list) {
 }
 
 // PART D: FILTER AND SEARCH
-// - Two state variables: activeCategory and query.
-// - One update() function: filter the items, draw them, update #count.
-// - Category buttons (.filter-btn) set activeCategory, move is-active and aria-pressed.
-// - #searchBox (input event) sets query. Ignore capital letters.
-// - #count shows "Showing 3 of 8 items". If nothing matches, show a message.
+// Part D: Combine category and search filtering in a single update.
+function update() {
+  const shown = items.filter(item =>
+    (activeCategory === "All" || item.category === activeCategory) &&
+    item.title.toLowerCase().includes(query)
+  );
+  renderItems(shown);
+}
+
+// One listener handles Save clicks even after cards are redrawn.
+tourList.addEventListener("click", event => {
+  const btn = event.target.closest(".save-btn");
+  if (!btn) return;
+
+  const id = Number(btn.dataset.id);
+  const isSaved = btn.classList.toggle("is-saved");
+  btn.textContent = isSaved ? "Saved" : "Save";
+  btn.setAttribute("aria-pressed", isSaved);
+
+  if (isSaved) {
+    savedIds.push(id);
+  } else {
+    savedIds.splice(savedIds.indexOf(id), 1);
+  }
+  savedCount.textContent = savedIds.length;
+});
+
+// Change the active category, then redraw matching cards.
+document.querySelectorAll(".filter-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    activeCategory = btn.dataset.category;
+    document.querySelectorAll(".filter-btn").forEach(otherBtn => {
+      const isActive = otherBtn === btn;
+      otherBtn.classList.toggle("is-active", isActive);
+      otherBtn.setAttribute("aria-pressed", isActive);
+    });
+    update();
+  });
+});
+
+// Search every time the visitor types, ignoring capitalization.
+const searchBox = document.querySelector("#searchBox");
+searchBox.addEventListener("input", event => {
+  query = event.target.value.toLowerCase();
+  update();
+});
+
+// Show all cafe items when the page first loads.
+update();
