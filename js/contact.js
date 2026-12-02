@@ -10,13 +10,13 @@
 const form = document.querySelector("#contactForm");
 const confirmBox = document.querySelector("#confirmBox");
 
-// Mark an invalid control and show its specific feedback message.
+// Mark an invalid control and show specific feedback message.
 function showError(input, message) {
   input.classList.add("is-invalid");
   document.querySelector(`#${input.id}Feedback`).textContent = message;
 }
 
-// Remove an old error after the control is corrected.
+// Remove old error after the control is corrected.
 function clearError(input) {
   input.classList.remove("is-invalid");
   document.querySelector(`#${input.id}Feedback`).textContent = "";

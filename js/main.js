@@ -115,7 +115,7 @@ document.querySelectorAll(".filter-btn").forEach(btn => {
   });
 });
 
-// Search every time the visitor types, ignoring capitalization.
+// Search every time the visitor types, ignore capitals.
 const searchBox = document.querySelector("#searchBox");
 searchBox.addEventListener("input", event => {
   query = event.target.value.toLowerCase();
