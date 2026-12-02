@@ -29,14 +29,50 @@ themeBtn.addEventListener("click", () => {
 });
 
 // PART C: CARDS FROM THE ARRAY
-// - priceLabel(price): "Free" if 0, "Under $5" if less than 5, else "$" + price.
-// - cardHTML(item): returns the HTML for one card
-//   (col-12 md:col-6 lg:col-4, card h-100, card-body).
-//   It shows title, category, priceLabel(price) and a Save button with
-//   class "save-btn", a data-id, and aria-pressed="false".
-// - Draw the cards into #tourList with map and join.
-// - Save buttons toggle is-saved, the text Save / Saved and aria-pressed.
-//   #savedCount always shows how many items are saved.
+// Part C: Keep saved ids outside the rendering function so they persist.
+const savedIds = [];
+const savedCount = document.querySelector("#savedCount");
+const tourList = document.querySelector("#tourList");
+const count = document.querySelector("#count");
+let activeCategory = "All";
+let query = "";
+
+// Show a friendly price label based on the item's price.
+function priceLabel(price) {
+  if (price === 0) {
+    return "Free";
+  } else if (price < 5) {
+    return "Under $5";
+  }
+  return "$" + price;
+}
+
+// Turn one trusted cafe item object into a responsive Bootstrap 6 card.
+function cardHTML(item) {
+  const isSaved = savedIds.includes(item.id);
+  return `
+    <div class="col-12 md:col-6 lg:col-4">
+      <article class="card h-100">
+        <div class="card-body d-flex flex-column">
+          <h2 class="card-title h5">${item.title}</h2>
+          <p>${item.category} · ${priceLabel(item.price)}</p>
+          <button type="button" class="btn-solid theme-primary mt-auto save-btn${isSaved ? " is-saved" : ""}"
+            data-id="${item.id}" aria-pressed="${isSaved}">${isSaved ? "Saved" : "Save"}</button>
+        </div>
+      </article>
+    </div>`;
+}
+
+// Draw cards from data and announce the number of results.
+function renderItems(list) {
+  if (list.length === 0) {
+    tourList.innerHTML = "<p>No items match your search.</p>";
+  } else {
+    // Only our own fixed items array is inserted as HTML, never visitor input.
+    tourList.innerHTML = list.map(cardHTML).join("");
+  }
+  count.textContent = `Showing ${list.length} of ${items.length} items`;
+}
 
 // PART D: FILTER AND SEARCH
 // - Two state variables: activeCategory and query.
